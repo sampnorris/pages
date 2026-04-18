@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>S.S. Sisyphus</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+}
+canvas {
+    display: block;
+}
+.crt::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 2;
+    background-size: 100% 2px, 3px 100%;
+    pointer-events: none;
+}
+</style>
+</head>
+<body class="crt">
+<canvas id="c"></canvas>
+<script>
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d', { alpha: false });
+let cw, ch, cols, rows;
+const fSize = 14;
+ctx.font = `${fSize}px 'Courier New', monospace`;
+const w = ctx.measureText('M').width;
+const h = fSize * 1.2;
+let stars = [];
+const sA = [
+    "                                       ~                                        ",
+    "                                      |o|                                       ",
+    "                                     /|||\\                                      ",
+    "                                    / ||| \\                                     ",
+    "                                   /  |||  \\                                    ",
+    "             ~                |\\  /   |||   \\  /|                ~              ",
+    "            |o|               | \\/    |||    \\/ |               |o|             ",
+    "           /|||\\              |  \\    |||    /  |              /|||\\            ",
+    "          / ||| \\        |\\   |   \\   |||   /   |   /|        / ||| \\           ",
+    "         /  |||  \\       | \\  |    \\  |||  /    |  / |       /  |||  \\          ",
+    "    |\\  /   |||   \\  /|  |  \\ |     \\ ||| /     | /  |  |\\  /   |||   \\  /|     ",
+    "    | \\/    |||    \\/ |  |   \\|      \\||!/      |/   |  | \\/    |||    \\/ |     ",
+    "    |  \\    |||    /  |  |    \\       |||       /    |  |  \\    |||    /  |     ",
+    "|\\   |   \\   |||   /   |  |     \\      |||      /     |  |   \\   |||   /   |   /|",
+    "| \\  |    \\  |||  /    |  |      \\     |||     /      |  |    \\  |||  /    |  / |",
+    "|  \\ |     \\ ||| /     |  |       \\    |||    /       |  |     \\ ||| /     | /  |",
+    "|   \\|      \\||!/      |  |        \\   |||   /        |  |      \\||!/      |/   |",
+    "|    \\       |||       /  |         \\  |||  /         |  |       |||       /    |",
+    "|     \\      |||      /   |          \\ ||| /          |  |       |||      /     |",
+    "|      \\     |||     /    |           \\|||/           |  |       |||     /      |",
+    "|       \\    |||    /     |____________|||____________|  |_______|||____/_______|",
+    "|________\\___|||___/_________|                   |_________|                    |",
+    "\\   []   []  []   []   []  |   S.S. SISYPHUS     |   []   []   []   []   []   / ",
+    " \\    []   []   []   []    |  []   []   []   []  |     []   []   []   []    /  ",
+    "  \\________________________|_____________________|_________________________/   ",
+    "   \\______________________________________________________________________/    "
+];
+const mA = [
+    "   _.._   ",
+    " .' .-'`  ",
+    "/  /      ",
+    "|  |      ",
+    "\\  \\      ",
+    " '._'-._  ",
+    "    ```   "
+];
+const rs = () => {
+    cw = window.innerWidth;
+    ch = window.innerHeight;
+    cvs.width = cw;
+    cvs.height = ch;
+    cols = Math.ceil(cw / w);
+    rows = Math.ceil(ch / h);
+    ctx.font = `${fSize}px 'Courier New', monospace`;
+    ctx.textBaseline = 'top';
+    stars = [];
+    for (let i = 0; i < Math.floor(cols * rows * 0.015); i++) {
+        stars.push({
+            x: Math.floor(Math.random() * cols),
+            y: Math.floor(Math.random() * (rows * 0.6)),
+            c: ['.', '·', '*', '✦'][Math.floor(Math.random() * 4)],
+            p: Math.random() * Math.PI * 2
+        });
+    }
+};
+window.addEventListener('resize', rs);
+rs();
+const l = t => {
+    const dt = t / 1000;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, cw, ch);
+    const wy = Math.floor(rows * 0.65);
+    for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const a = Math.max(0.1, Math.sin(dt * 2 + s.p) * 0.5 + 0.5);
+        ctx.fillStyle = `rgba(0, 170, 0, ${a})`;
+        ctx.fillText(s.c, s.x * w, s.y * h);
+    }
+    ctx.fillStyle = '#33ff33';
+    for (let i = 0; i < mA.length; i++) {
+        ctx.fillText(mA[i], (cols - 16) * w, 2 * h + i * h);
+    }
+    const sw = sA[0].length;
+    const sh = sA.length;
+    const sx = cols - ((dt * 15) % (cols + sw));
+    const sb = Math.sin((sx + sw / 2) * 0.1 + dt * 2) * 1.5;
+    const sy = wy - sh + 4 + sb;
+    ctx.fillStyle = '#00ff00';
+    for (let r = 0; r < sh; r++) {
+        for (let c = 0; c < sw; c++) {
+            const char = sA[r][c];
+            if (char !== ' ') {
+                const drawX = Math.floor(sx + c);
+                if (drawX >= 0 && drawX < cols) {
+                    ctx.fillText(char, drawX * w, (Math.floor(sy) + r) * h);
+                }
+            }
+        }
+    }
+    const wc = ['~', '≈', '^', '.', '-'];
+    for (let y = wy - 2; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+            const wo = Math.sin(x * 0.1 + dt * 2 + y) * 1.5 + Math.cos(x * 0.05 + dt) * 0.5;
+            if (y > wy + wo) {
+                const d = y - (wy + wo);
+                ctx.fillStyle = d < 2.5 ? '#00cc00' : '#006600';
+                const cidx = Math.floor((x + y + dt * 5) % wc.length);
+                ctx.fillText(wc[cidx], x * w, y * h);
+            }
+        }
+    }
+    requestAnimationFrame(l);
+};
+requestAnimationFrame(l);
+</script>
+</body>
+</html>
